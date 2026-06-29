@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CORE_REPO: shregar1/core.logx.vexarr.com
+
+jobs:
+  build-test:
+    name: build + smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - name: Checkout SDK
+        uses: actions/checkout@v4
+        with:
+          path: python.logx.vexarr.com
+
+      - name: Checkout Rust core
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.CORE_REPO }}
+          token: ${{ secrets.CORE_REPO_TOKEN }}
+          path: core.logx.vexarr.com
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build + install (maturin develop)
+        working-directory: python.logx.vexarr.com
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install --upgrade pip maturin
+          maturin develop --release
+
+      - name: Smoke test
+        working-directory: python.logx.vexarr.com
+        run: |
+          . .venv/bin/activate
+          python tests/smoke.py

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["maturin>=1.0,<2.0"]
+build-backend = "maturin"
+
+[project]
+# Top-level `logx` is taken on PyPI; we publish as `logx-py`, but the import
+# stays `import logx` (see [tool.maturin] module-name below).
+name = "logx-py"
+version = "0.1.0"
+description = "Ultra-fast structured logging — Rust core, Python SDK"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT OR Apache-2.0" }
+authors = [
+    { name = "Vexarr", email = "hello@vexarr.com" },
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: System :: Logging",
+]
+
+[project.urls]
+Homepage = "https://github.com/shregar1/python.logx.vexarr.com"
+Repository = "https://github.com/shregar1/python.logx.vexarr.com"
+Issues = "https://github.com/shregar1/python.logx.vexarr.com/issues"
+
+[tool.maturin]
+features = ["pyo3/extension-module"]
+# Pure Python wrappers live under python/logx; the compiled extension `_logx`
+# gets injected into that package by maturin.
+python-source = "python"
+module-name = "logx._logx"

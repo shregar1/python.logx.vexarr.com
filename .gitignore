@@ -1,0 +1,25 @@
+# Rust build output (native PyO3 extension)
+/target/
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.pyd
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+
+# maturin
+wheels/
+
+# macOS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Note: Cargo.lock is intentionally committed — this crate builds a final
+# artifact (the wheel), so a locked dependency set keeps builds reproducible.
