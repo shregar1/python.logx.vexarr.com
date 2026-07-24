@@ -50,5 +50,5 @@ jobs:
         working-directory: logx-py
         run: |
           . .venv/bin/activate
-          pip install pytest
-          python -m unittest discover tests -v
+          pip install -e ".[dev]"
+          pytest
