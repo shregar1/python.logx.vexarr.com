@@ -6,7 +6,7 @@ name: Release Python wheels
 #
 # PREREQUISITES (configure once in repo settings):
 #   - Secret  CORE_REPO_TOKEN : a PAT with `repo` read access to the private
-#       core repo (shregar1/core.logx.vexarr.com). The build path-depends on
+#       core repo (shregar1/logx-ru). The build path-depends on
 #       logx-core, which lives there; we check it out as the expected sibling.
 #   - PyPI Trusted Publishing : add this repo as a trusted publisher for the
 #       `logx-py` project on PyPI (no API token needed — OIDC). Environment name
@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 env:
-  CORE_REPO: shregar1/core.logx.vexarr.com
+  CORE_REPO: shregar1/logx-ru
 
 jobs:
   wheels:
@@ -43,21 +43,21 @@ jobs:
       - name: Checkout SDK
         uses: actions/checkout@v4
         with:
-          path: python.logx.vexarr.com
+          path: logx-py
 
       # logx-core lives in a separate private repo; check it out as the sibling
-      # the Cargo path-dependency (../core.logx.vexarr.com/...) resolves to.
+      # the Cargo path-dependency (../logx-ru/...) resolves to.
       - name: Checkout Rust core
         uses: actions/checkout@v4
         with:
           repository: ${{ env.CORE_REPO }}
           token: ${{ secrets.CORE_REPO_TOKEN }}
-          path: core.logx.vexarr.com
+          path: logx-ru
 
       - name: Build wheels
         uses: PyO3/maturin-action@v1
         with:
-          working-directory: python.logx.vexarr.com
+          working-directory: logx-py
           target: ${{ matrix.platform.target }}
           manylinux: ${{ matrix.platform.manylinux || 'auto' }}
           args: --release --out dist
@@ -66,7 +66,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: wheels-${{ matrix.platform.runner }}-${{ matrix.platform.target }}-${{ matrix.platform.manylinux || 'native' }}
-          path: python.logx.vexarr.com/dist/*.whl
+          path: logx-py/dist/*.whl
 
   publish:
     name: Publish to PyPI

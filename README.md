@@ -2,7 +2,7 @@
 
 Ultra-fast structured logging for Python, powered by a Rust core. `logx` is a
 direct [PyO3](https://pyo3.rs) binding to
-[`logx-core`](https://github.com/shregar1/core.logx.vexarr.com): your log calls
+[`logx-core`](https://github.com/shregar1/logx-ru): your log calls
 cross into native code, push a record onto a lock-free queue, and return — the
 formatting and I/O happen on a background flusher thread that never blocks your
 hot path.
@@ -409,8 +409,8 @@ The SDK path-depends on the Rust core, so check both repos out as siblings:
 
 ```
 some-dir/
-├── python.logx.vexarr.com/   # this repo
-└── core.logx.vexarr.com/     # the Rust core
+├── logx-py/     # this repo
+└── logx-ru/     # the Rust core
 ```
 
 Then build the extension and install it into a virtualenv with
@@ -418,9 +418,15 @@ Then build the extension and install it into a virtualenv with
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
-pip install maturin
+pip install maturin pytest
 maturin develop --release     # compiles the Rust ext + installs into the venv
+
+# Smoke check (single end-to-end record flow)
 python tests/smoke.py
+
+# Full test suite — each scenario runs in its own subprocess because
+# `logx.init()` is process-global ("first call wins").
+pytest
 ```
 
 ## Troubleshooting

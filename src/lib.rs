@@ -402,10 +402,13 @@ fn init(
                     None => FileSink::new(&path),
                 }
                 .map_err(|e| PyRuntimeError::new_err(format!("open {path:?}: {e}")))?;
+                // `gzip=True` matches the README contract: rotated backups get
+                // gzipped in place (`base.1` → `base.1.gz`), the active file
+                // stays plain NDJSON so live tailing during incidents stays fast.
+                // `with_async_compression` is a no-op when no rotation is
+                // configured, so it's safe to call unconditionally.
                 let sink = if gzip {
-                    base.gzip().map_err(|e| {
-                        PyRuntimeError::new_err(format!("open gzip {path:?}: {e}"))
-                    })?
+                    base.with_async_compression()
                 } else {
                     base
                 };
@@ -861,10 +864,17 @@ fn min_level() -> Option<&'static str> {
 // Shutdown
 // ---------------------------------------------------------------------------
 
+/// Block until the flusher has drained the queue.
+///
+/// Wraps `Logger::shutdown_timeout(30s)` so callers don't have to think
+/// about timing: a healthy logger drains well within the 30s ceiling. If
+/// the queue genuinely won't drain in time (sinks stuck on I/O, etc.) we
+/// silently give up rather than hang the interpreter forever — the records
+/// that were still pending are exactly the ones `pending()` reports.
 #[pyfunction]
 fn shutdown() {
     if let Some(l) = logger_ref() {
-        l.shutdown();
+        let _ = l.shutdown_timeout(Duration::from_secs(30));
     }
 }
 

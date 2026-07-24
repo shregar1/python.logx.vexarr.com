@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  CORE_REPO: shregar1/core.logx.vexarr.com
+  CORE_REPO: shregar1/logx-ru
 
 jobs:
   build-test:
@@ -24,14 +24,14 @@ jobs:
       - name: Checkout SDK
         uses: actions/checkout@v4
         with:
-          path: python.logx.vexarr.com
+          path: logx-py
 
       - name: Checkout Rust core
         uses: actions/checkout@v4
         with:
           repository: ${{ env.CORE_REPO }}
           token: ${{ secrets.CORE_REPO_TOKEN }}
-          path: core.logx.vexarr.com
+          path: logx-ru
 
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-python@v5
@@ -39,15 +39,16 @@ jobs:
           python-version: "3.12"
 
       - name: Build + install (maturin develop)
-        working-directory: python.logx.vexarr.com
+        working-directory: logx-py
         run: |
           python -m venv .venv
           . .venv/bin/activate
           pip install --upgrade pip maturin
           maturin develop --release
 
-      - name: Smoke test
-        working-directory: python.logx.vexarr.com
+      - name: Run test suite
+        working-directory: logx-py
         run: |
           . .venv/bin/activate
-          python tests/smoke.py
+          pip install pytest
+          python -m unittest discover tests -v
